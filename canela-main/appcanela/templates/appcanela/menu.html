@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinnarolls | Menú</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'appcanela/css/mystyle.css' %}">
+    <style>
+        .nav-login:focus, .nav-login:active { outline: none !important; box-shadow: none !important; }
+
+        /* Aviso (toast) cuando se agrega un producto al carrito */
+        .toast-carrito {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--cinnamon);
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(59, 31, 16, .28);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            z-index: 1080;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity .3s ease, transform .3s ease;
+            pointer-events: none;
+            max-width: 90vw;
+        }
+        .toast-carrito.show { opacity: 1; transform: translateY(0); }
+        .toast-carrito i { font-size: 1.35rem; }
+
+        /* Espacio reservado para la foto cuando el producto no tiene imagen */
+        .menu-image-placeholder {
+            width: 150px; height: 150px; border-radius: 22px;
+            background: var(--warm-tan);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--cinnamon); font-size: 2.6rem;
+        }
+        @media (max-width: 991px) {
+            .menu-image-placeholder { width: 100%; max-width: 260px; height: 260px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="container d-flex align-items-center">
+            <a class="nav-brand" href="{% url 'index' %}">
+                <img src="{% static 'appcanela/img/logo.png' %}" alt="Logo" style="width:42px;height:42px;object-fit:contain">
+                Cinnarolls
+            </a>
+
+            <div class="nav-links ms-auto d-none d-md-flex align-items-center">
+                <a href="{% url 'index' %}">Inicio</a>
+                <a href="{% url 'menu' %}" class="active">Menú</a>
+                <a href="{% url 'nosotros' %}">Nosotros</a>
+                <a href="{% url 'nosotros' %}#contacto">Contacto</a>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="dropdown ms-3">
+                <a class="nav-login text-decoration-none dropdown-toggle d-flex align-items-center gap-2"
+                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                   style="color:var(--cinnamon); font-weight:700;">
+                   <span>{{ user.username }}</span>
+                   <i class="bi bi-person-circle fs-4"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2"
+                    style="border-radius:12px; padding:8px 0; min-width:200px;">
+                    {% if user.is_staff %}
+                        <li><a class="dropdown-item py-2" href="{% url 'panel_admin' %}"><i class="bi bi-shield-lock me-2"></i>Panel Admin</a></li>
+                    {% else %}
+                        <li><a class="dropdown-item py-2" href="{% url 'perfil' %}"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+                        <li><a class="dropdown-item" href="{% url 'mis_pedidos' %}">Mis pedidos</a></li>
+                    {% endif %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item py-2 text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+            {% else %}
+            <a href="{% url 'login' %}" class="nav-login ms-3 d-flex align-items-center gap-2" title="Iniciar sesión">
+                <i class="bi bi-person-circle fs-5" style="color:var(--text-mid)"></i>
+            </a>
+            {% endif %}
+
+            <a class="nav-cart ms-3" href="{% url 'carrito' %}">
+                <i class="bi bi-bag"></i>
+                <span id="cart-badge-count">0</span>
+            </a>
+
+            <button class="btn d-md-none ms-3 p-0 border-0" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+                <i class="bi bi-list fs-4" style="color:var(--cinnamon)"></i>
+            </button>
+        </div>
+
+        <div class="collapse" id="mobileNav">
+            <div class="container py-2">
+                <a href="{% url 'index' %}" class="d-block py-2 mobile-link">Inicio</a>
+                <a href="{% url 'menu' %}" class="d-block py-2 mobile-link active-mobile">Menú</a>
+                <a href="{% url 'nosotros' %}" class="d-block py-2 mobile-link">Nosotros</a>
+                <a href="{% url 'nosotros' %}#contacto" class="d-block py-2 mobile-link">Contacto</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="menu-header">
+        <div class="container text-center">
+            <p class="section-label"><i class="bi bi-stars me-1"></i> Nuestro menú</p>
+            <h1 class="section-title">Cinnamon Rolls Artesanales</h1>
+            <p class="menu-subtitle">Preparados diariamente con ingredientes frescos, glaseados suaves y toppings irresistibles.</p>
+        </div>
+    </section>
+
+    <section class="menu-filters">
+        <div class="container">
+            <div class="filters-wrapper">
+                <button class="filter-btn active" data-filter="todos">Todos</button>
+                <button class="filter-btn" data-filter="clasicos">Clásicos</button>
+                <button class="filter-btn" data-filter="chocolate">Chocolate</button>
+                <button class="filter-btn" data-filter="premium">Premium</button>
+                <button class="filter-btn" data-filter="especiales">Especiales</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="menu-section pb-5">
+        <div class="container">
+            <div class="row g-4">
+                {% for producto in productos %}
+                <div class="col-xl-6 menu-item" data-category="{{ producto.categoria }}">
+                    <div class="menu-card-item">
+                        <div class="menu-image-wrap">
+                            {% if producto.imagen %}
+                            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                            {% else %}
+                            <div class="menu-image-placeholder"><i class="bi bi-image"></i></div>
+                            {% endif %}
+                        </div>
+                        <div class="menu-card-content">
+                            <div class="menu-top-row">
+                                <div><h5>{{ producto.nombre }}</h5><small>{{ producto.categoria|capfirst }}</small></div>
+                                <button class="favorite-btn"><i class="bi bi-heart"></i></button>
+                            </div>
+                            <p>{{ producto.descripcion }}</p>
+                            <div class="menu-card-bottom">
+                                <span>${{ producto.precio_clp }}</span>
+                                <button class="btn-cinnamon-small" data-name="{{ producto.nombre }}" data-price="{{ producto.precio }}">Agregar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p>No hay productos disponibles por ahora.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="menu-cta">
+        <div class="container text-center">
+            <h2>¿Listo para pedir?</h2>
+            <p>Añade tus cinnamon rolls favoritos al carrito y disfruta algo dulce hoy.</p>
+            <a href="{% url 'carrito' %}" class="btn-cinnamon">Ir al carrito <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <footer>
+        <p class="mb-1">© 2026 <strong>Cinnarolls</strong> — Hechos con amor, pensados para ti 🍥</p>
+        <p class="mb-0" style="font-size:.75rem">Concepción, Chile</p>
+    </footer>
+
+    <!-- Aviso de producto agregado al carrito -->
+    <div id="toast-carrito" class="toast-carrito" role="status" aria-live="polite">
+        <i class="bi bi-bag-check-fill"></i>
+        <span id="toast-carrito-msg"></span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            function updateBadge() {
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                const count = cart.reduce((acc, item) => acc + item.qty, 0);
+                const badge = document.getElementById('cart-badge-count');
+                if (badge) badge.textContent = count;
+            }
+            updateBadge();
+
+            // Muestra un aviso con el nombre del producto recién agregado
+            let toastTimer;
+            function mostrarToast(nombre) {
+                const toast = document.getElementById('toast-carrito');
+                const msg = document.getElementById('toast-carrito-msg');
+                if (!toast || !msg) return;
+                msg.textContent = nombre + ' agregado al carrito';
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+            }
+
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const filter = btn.dataset.filter;
+                    document.querySelectorAll('.menu-item').forEach(item => {
+                        item.style.display = (filter === 'todos' || item.dataset.category === filter) ? '' : 'none';
+                    });
+                });
+            });
+
+
+            document.querySelectorAll('.btn-cinnamon-small').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const name  = this.dataset.name;
+                    const price = parseInt(this.dataset.price);
+                    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+                    const idx = cart.findIndex(i => i.name === name);
+                    if (idx > -1) { cart[idx].qty++; }
+                    else { cart.push({ name, price, qty: 1 }); }
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    updateBadge();
+                    mostrarToast(name);
+
+
+                    const prev = this.textContent;
+                    this.textContent = '¡Listo!';
+                    this.disabled = true;
+                    setTimeout(() => { this.textContent = prev; this.disabled = false; }, 1000);
+                });
+            });
+
+
+            document.querySelectorAll('.favorite-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const icon = this.querySelector('i');
+                    const active = icon.classList.contains('bi-heart-fill');
+                    icon.classList.toggle('bi-heart', active);
+                    icon.classList.toggle('bi-heart-fill', !active);
+                    icon.style.color = active ? '' : 'var(--cinnamon)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

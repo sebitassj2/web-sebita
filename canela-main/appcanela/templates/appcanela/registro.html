@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinnarolls | Registro</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'appcanela/css/mystyle.css' %}">
+</head>
+
+<body>
+
+    <div class="auth-wrap">
+        <div class="auth-image">
+            <div class="auth-image-overlay">
+                <div class="auth-image-content">
+                    <p class="auth-tagline"><i class="bi bi-heart-fill me-1"></i> Hechos con amor</p>
+                    <h2>Bienvenido a<br><span>Cinnarolls</span></h2>
+                    <p class="auth-sub">Regístrate y disfruta de pedidos más rápidos, historial de compras y ofertas exclusivas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-form-side">
+            <div class="auth-form-wrap">
+                <p class="section-label mb-1">Crea tu cuenta</p>
+                <h3 class="auth-title">Regístrate</h3>
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-info mt-3">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+
+                <p class="auth-hint">¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a></p>
+
+                <form method="post" action="{% url 'registro' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-person"></i>
+                            <input type="text" class="form-control" name="nombre" placeholder="Ej: María González" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" class="form-control" name="correo" placeholder="hola@tucorreo.com" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-telephone"></i>
+                            <input type="number" class="form-control" name="telefono" id="input-telefono" placeholder="+56 9 0000 0000">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fecha de nacimiento</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-calendar3"></i>
+                            <input type="date" class="form-control" name="fecha_nacimiento">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Contraseña</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" class="form-control" name="password" placeholder="Mínimo 8 caracteres" id="passInput" required>
+                            <button class="pass-toggle" type="button" onclick="togglePass()"><i class="bi bi-eye" id="passIcon"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn-cinnamon w-100 justify-content-center mb-3" type="submit"><i class="bi bi-person-plus-fill"></i> Crear cuenta</button>
+                </form>
+
+                <div class="auth-divider"><span>o</span></div>
+                <a href="{% url 'index' %}" class="btn-guest w-100 justify-content-center"><i class="bi bi-incognito"></i> Continuar como invitado</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePass() {
+            const input = document.getElementById('passInput');
+            const icon = document.getElementById('passIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+
+        document.getElementById('input-telefono').addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>

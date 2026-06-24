@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinnarolls | Iniciar sesión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'appcanela/css/mystyle.css' %}">
+</head>
+<body>
+
+    <div class="auth-wrap">
+        <div class="auth-image">
+            <div class="auth-image-overlay">
+                <div class="auth-image-content">
+                    <p class="auth-tagline"><i class="bi bi-heart-fill me-1"></i> Hechos con amor</p>
+                    <h2>Bienvenido de<br>vuelta a <span>Cinnarolls</span></h2>
+                    <p class="auth-sub">Accede a tu cuenta y disfruta de pedidos más rápidos, historial de compras y ofertas exclusivas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-form-side">
+            <div class="auth-form-wrap">
+                <p class="section-label mb-1">Accede a tu cuenta</p>
+                <h3 class="auth-title">Inicia sesión</h3>
+                <p class="auth-hint">¿No tienes cuenta? <a href="{% url 'registro' %}">Regístrate</a></p>
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-danger py-2 small" role="alert">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" class="form-control" name="correo" placeholder="hola@tucorreo.com" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Contraseña</label>
+                        <div class="input-icon-wrap">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" class="form-control" name="password" placeholder="Tu contraseña" id="passInput" required>
+                            <button class="pass-toggle" type="button" onclick="togglePass()"><i class="bi bi-eye" id="passIcon"></i></button>
+                        </div>
+                    </div>
+                    <div class="text-end mb-4">
+                        <a href="{% url 'password_reset' %}" class="auth-hint" style="font-size:.82rem">¿Olvidaste tu contraseña?</a>
+                    </div>
+                    <button class="btn-cinnamon w-100 justify-content-center mb-3" type="submit"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesión</button>
+                </form>
+
+                <div class="auth-divider"><span>o</span></div>
+                <a href="{% url 'index' %}" class="btn-guest w-100 justify-content-center"><i class="bi bi-incognito"></i> Continuar como invitado</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePass() {
+            const input = document.getElementById('passInput');
+            const icon = document.getElementById('passIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
+</body>
+</html>

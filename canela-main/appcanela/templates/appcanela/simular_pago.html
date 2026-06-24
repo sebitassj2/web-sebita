@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinnarolls | Simulación de Pago</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="{% static 'appcanela/css/mystyle.css' %}">
+</head>
+<body class="bg-light">
+
+    <div class="container py-5" style="max-width: 450px;">
+        <div class="contact-form-wrap">
+            <h3 class="mb-3">Pago de tu pedido</h3>
+            <p>Método seleccionado: <strong>{{ pedido.metodo_pago|title }}</strong></p>
+            <p>Total a pagar: <strong>${{ pedido.total }}</strong></p>
+            
+            {% if pedido.metodo_pago != 'efectivo' %}
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="POST" action="{% url 'simular_pago' pedido.id %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Número de Tarjeta (16 dígitos)</label>
+                        <input type="number" name="tarjeta" id="input-tarjeta" class="form-control" maxlength="16" required>
+                    </div>
+                    <button type="submit" class="btn-cinnamon w-100 justify-content-center">Pagar ahora</button>
+                </form>
+            {% else %}
+                <div class="alert alert-info">
+                    Has seleccionado pagar en efectivo. Al presionar el botón, tu pedido será confirmado.
+                </div>
+                <form method="POST" action="{% url 'simular_pago' pedido.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-cinnamon w-100 justify-content-center">Confirmar pedido</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('input-tarjeta')?.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16);
+        });
+    </script>
+</body>
+</html>
